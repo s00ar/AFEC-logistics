@@ -106,6 +106,21 @@ final class LogisticsRepository
         } unset($item);
         return $listing;
     }
+    public function collaboration(string $installation): array
+    {
+        $items=$this->rows("SELECT m.created_by_user_id AS user_id,u.display_name AS user_name,
+            SUM(CAST(m.delta_quantity AS DECIMAL(65,0))+COALESCE(r.corrected_quantity,0)) AS delivered_quantity,
+            SUM(SUM(CAST(m.delta_quantity AS DECIMAL(65,0))+COALESCE(r.corrected_quantity,0))) OVER () AS total_quantity
+            FROM movements m JOIN users u ON u.id=m.created_by_user_id
+            LEFT JOIN (SELECT reverses_movement_id,SUM(CAST(delta_quantity AS DECIMAL(65,0))) AS corrected_quantity
+                FROM movements WHERE reverses_movement_id IS NOT NULL GROUP BY reverses_movement_id) r ON r.reverses_movement_id=m.id
+            WHERE m.installation_id=? AND m.movement_type IN ('delivery','import_delivery') AND m.reverses_movement_id IS NULL
+            GROUP BY m.created_by_user_id,u.display_name
+            HAVING delivered_quantity<>0 ORDER BY delivered_quantity DESC,u.display_name,m.created_by_user_id",[$installation]);
+        $total=$items[0]['total_quantity']??'0';
+        foreach($items as &$item) { unset($item['total_quantity']); } unset($item);
+        return ['installation_id'=>$installation,'items'=>$items,'total_quantity'=>$total];
+    }
     public function ownCommander(array $actor): string
     {
         $row=$this->rows('SELECT commander_id,display_name,version FROM users WHERE id=? FOR UPDATE',[$actor['id']])[0];

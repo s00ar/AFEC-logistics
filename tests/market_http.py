@@ -148,7 +148,9 @@ def run_market_checks(anonymous, admin, viewer, operator, check, command, root, 
     target=next(r['commodity_id'] for r in rows if r['commodity_id'] is not None)
     mapped=expect(write('product',sample['product_id'],{'version':sample['product_version'],'commodity_id':target,'reason':'Synthetic equivalence'},client=viewer),200,'Commander maps an unmatched original name')
     check(mapped['original_name']==sample['product_name'] and mapped['commodity_id']==target,'Equivalence preserves original material name')
-    for changes,status in [({'estacion':'Unknown test','oferta_t':'','fecha_fuente':'','verificacion':'Sin verificar'},'unknown'),({'estacion':'Stale test','fecha_fuente':'2000-01-01'},'stale'),({'estacion':'Zero test','oferta_t':'0','disponible_para_compra':'NO'},'confirmed')]:
+    from datetime import datetime, timezone
+    today = datetime.now(timezone.utc).date().isoformat()
+    for changes,status in [({'estacion':'Unknown test','oferta_t':'','fecha_fuente':'','verificacion':'Sin verificar'},'unknown'),({'estacion':'Stale test','fecha_fuente':'2000-01-01'},'stale'),({'estacion':'Zero test','oferta_t':'0','disponible_para_compra':'NO','fecha_fuente':today},'confirmed')]:
         data=one(changes);prior=expect(upload(admin,stock_data=data,summary_data=None),200,'Valid boundary observation preview')
         expect(upload(admin,'apply',stock_data=data,summary_data=None,review=prior['review_hash']),200,'Boundary observation stored')
         found=listing('&station_id='+next(s['id'] for s in viewer.call('markets/options')[1]['data']['stations'] if s['name']==changes['estacion']))

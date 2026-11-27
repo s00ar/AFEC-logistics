@@ -102,6 +102,7 @@ async function initQuickLoad() {
     const query = { id: url.searchParams.get('id'), list_page: url.searchParams.get('list_page') || '1' };
     if (url.searchParams.get('include_archived') === '1') query.include_archived = '1';
     const { data } = await request('system', { query });
+    document.dispatchEvent(new CustomEvent('afec:collaboration-changed'));
     for (const panel of panels) {
       const installation = data.installations.find(item => item.id === panel.dataset.quickInstallation);
       if (!installation) continue;

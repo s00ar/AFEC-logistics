@@ -42,6 +42,14 @@
     <?php endif ?>
     <?php if($user!==null): ?><div class="installation-actions"><button type="button" class="button-quiet" data-action="list-add" data-record="<?= record_attribute(['installation_id'=>$installation['id'],'scope'=>'personal','name'=>$installation['name']]) ?>" <?= !$open?'disabled':'' ?>>Añadir a mi lista</button><button type="button" class="button-quiet" data-action="list-add" data-record="<?= record_attribute(['installation_id'=>$installation['id'],'scope'=>'fleet','name'=>$installation['name']]) ?>" <?= !$open?'disabled':'' ?>>Añadir a la flota</button><button type="button" class="button-quiet" data-logistics="movements" data-record="<?= record_attribute(['installation_id'=>$installation['id'],'name'=>$installation['name']]) ?>">Historial de entregas</button></div><?php endif ?>
     <?php if($installation['construction_status']==='completed' && $installation['remaining_quantity']!=='0'): ?><p class="data-note">Terminada manualmente con <?= units($installation['remaining_quantity']) ?> unidades pendientes en el registro. Queda excluida de las listas de deseos.</p><?php endif ?>
+    <?php if($user!==null): ?>
+    <details class="materials-disclosure" data-collaboration="<?= e($installation['id']) ?>">
+        <summary>Colaboración</summary>
+        <p class="muted">Toneladas netas por usuario que registra las entregas, aunque seleccione otro comandante. Incluye sobrantes y descuenta correcciones; excluye saldos iniciales y ajustes de inventario.</p>
+        <div data-collaboration-content aria-live="polite"></div>
+        <button type="button" class="button-quiet" data-collaboration-refresh>Actualizar colaboración</button>
+    </details>
+    <?php endif ?>
     <details class="materials-disclosure" data-materials-installation="<?= e($installation['id']) ?>" data-materials-complete="<?= $materialsComplete?'1':'0' ?>" <?= !$materialsComplete?'open':'' ?>>
         <summary><span class="materials-show">Mostrar materiales</span><span class="materials-hide">Ocultar materiales</span><span class="badge complete" data-materials-complete-label <?= !$materialsComplete?'hidden':'' ?>>Todos los materiales completados</span></summary>
     <?php if ($user!==null): require __DIR__.'/quick-load-toolbar.php'; endif ?>

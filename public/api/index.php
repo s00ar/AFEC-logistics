@@ -41,7 +41,7 @@ try {
         case 'admin/user': case 'admin/roles': case 'admin/user/password': case 'admin/user/restore':
         case 'installation/status': case 'wishlist': case 'wishlist/destinations': case 'wishlist/entries': case 'wishlist/entry':
         case 'sources': case 'source': case 'source/restore': case 'deliveries': case 'movement/withdraw':
-        case 'movements': case 'logistics/options': case 'operation':
+        case 'installation/collaboration': case 'movements': case 'logistics/options': case 'operation':
         case 'quick/options': case 'quick/withdraw': case 'commander/load':
         case 'commander/identity': case 'carrier/loads': case 'carrier/load':
             ExpansionController::dispatch($app,$route);

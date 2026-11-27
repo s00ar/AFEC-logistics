@@ -6,6 +6,46 @@ const controls = document.querySelector('#logistics-controls');
 const previous = document.querySelector('#logistics-previous');
 const next = document.querySelector('#logistics-next');
 const units = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+for (const disclosure of document.querySelectorAll('[data-collaboration]')) {
+  const content = disclosure.querySelector('[data-collaboration-content]');
+  let ticket = 0;
+  async function refreshCollaboration() {
+    const currentTicket = ++ticket;
+    content.textContent = 'Cargando colaboración…';
+    try {
+      const { data } = await request('installation/collaboration', {query:{installation_id:disclosure.dataset.collaboration}});
+      if (currentTicket !== ticket) return;
+      content.replaceChildren();
+      if (!data.items.length) { content.append(element('p','Todavía no hay entregas registradas.','muted')); return; }
+      const region = element('div',undefined,'table-scroll');
+      region.tabIndex = 0; region.setAttribute('role','region'); region.setAttribute('aria-label','Colaboración por usuario');
+      const table = element('table');
+      table.append(element('caption','Aportes netos a esta instalación'));
+      const head = element('thead'); const headings = element('tr');
+      for (const label of ['Usuario que registra','Toneladas aportadas']) {
+        const cell = element('th',label); cell.scope = 'col'; headings.append(cell);
+      }
+      head.append(headings); table.append(head);
+      const body = element('tbody');
+      for (const row of data.items) {
+        const line = element('tr'); const name = element('th',row.user_name); name.scope = 'row';
+        line.append(name,element('td',`${units(row.delivered_quantity)} t`,'numeric')); body.append(line);
+      }
+      table.append(body);
+      const foot = element('tfoot'); const total = element('tr');
+      const label = element('th','Total de la instalación'); label.scope = 'row';
+      total.append(label,element('td',`${units(data.total_quantity)} t`,'numeric')); foot.append(total); table.append(foot);
+      region.append(table); content.append(region);
+    } catch (failure) {
+      if (currentTicket === ticket) content.textContent = `No se pudo cargar la colaboración. ${failure.message} Usá Actualizar colaboración para reintentar.`;
+    }
+  }
+  disclosure.addEventListener('toggle', () => { if (disclosure.open) refreshCollaboration(); else ticket++; });
+  disclosure.querySelector('[data-collaboration-refresh]').addEventListener('click', refreshCollaboration);
+  document.addEventListener('afec:collaboration-changed', () => { if (disclosure.open) refreshCollaboration(); });
+}
+
 let current = null;
 let page = 1;
 let includeInactive = false;

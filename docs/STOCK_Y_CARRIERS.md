@@ -1,5 +1,13 @@
 # Stock por material y reparto de carriers
 
+## Colaboración por cuenta — 27/11/2026
+
+Alcance: consulta agregada en el repositorio de logística, API autenticada, submenú independiente en instalaciones y actualización desde los módulos de logística/carga rápida. `GET installation/collaboration&installation_id=ID` devuelve `data: {installation_id, items: [{user_id, user_name, delivered_quantity}], total_quantity}`. IDs y cantidades son cadenas exactas; no se devuelven correos, nombres de acceso ni credenciales. La cuenta es quien registra, no el comandante seleccionado. Orden: toneladas netas descendentes, nombre y ID estable. No hay límite de página que trunque el total.
+
+Se agregan movimientos originales `delivery`/`import_delivery` y todas sus compensaciones vinculadas, atribuidas a `created_by_user_id` del original. Se excluyen saldos iniciales, ajustes y carga a bordo; requisitos retirados o construcción terminada no borran colaboración histórica. Los aportes netos cero se omiten. Una sola consulta SQL calcula filas y total con precisión decimal, sin doble conteo por correcciones ni sumas en punto flotante. Nombres representados como texto, sin HTML. La autenticación se exige en servidor incluso en consultas directas.
+
+Riesgo principal: confundir transporte con registro o adjudicar retiros a quien corrige. La interfaz explicita el criterio y la regresión `tests/collaboration_http.py` cubre ambas cuentas, mismo comandante, repetición idempotente, corrección parcial/total cruzada, instalación ajena, cierre y precisión agregada superior a BIGINT unsigned. Ejecutar la suite HTTP/SQL indicada abajo y `node tests/quick_load.mjs`, además de revisar apertura y actualización en móvil/escritorio. Sin DDL ni escrituras nuevas. Rollback: revertir únicamente el código, conservando todos los movimientos y correcciones.
+
 ## Materiales completados contraídos — 16/10/2026
 
 En cada instalación, el bloque de materiales empieza cerrado si todos los objetivos activos están cubiertos y no hay saldos negativos. **Mostrar materiales** lo abre; **Ocultar materiales** lo vuelve a cerrar. Una instalación sin objetivos o con algún faltante empieza abierta. Guardar la última entrega cierra el bloque sin recargar; una corrección que vuelva a dejar faltantes lo abre. Los cambios de saldo que no cruzan ese estado conservan la elección manual de abrir/cerrar. El historial y las acciones de la instalación siguen disponibles fuera del bloque.

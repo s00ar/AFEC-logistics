@@ -1,5 +1,11 @@
 # Uso de la versión actual
 
+## Colaboración de cada instalación
+
+Con la sesión iniciada, abrir **Colaboración** dentro de una instalación para consultar las toneladas netas por **Usuario que registra**, ordenadas de mayor a menor y con total. La atribución corresponde a la cuenta que cargó la entrega, aunque haya seleccionado otro comandante. Las correcciones se descuentan del aporte original, incluso cuando las registra otra cuenta. Se incluyen entregas anteriores/importadas y sobrantes; saldos iniciales, ajustes de inventario y carga a bordo quedan fuera. Un aporte totalmente retirado deja de aparecer.
+
+El apartado es independiente de los materiales y sigue disponible en instalaciones terminadas. Se consulta al desplegarlo, se actualiza tras una carga rápida y ofrece **Actualizar colaboración** para reintentar o consultar cambios de otras personas. No se muestran estos datos a visitantes sin sesión.
+
 Actualizado: 15/10/2026. Corresponde a las fases 1–5. El propietario indicó que actualizar `main` en GitHub activa el despliegue automático en Hostinger; el estado de publicación y la configuración del servidor se verifican por separado.
 
 ## Ingresar al sitio de Hostinger

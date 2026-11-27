@@ -40,6 +40,10 @@ final class ExpansionController
                     Response::json(['data'=>$data]);
                 case 'sources':
                     Response::json(['data'=>$repo->sources($commodity(),$page,Request::flag($_GET['include_inactive']??null))]);
+                case 'installation/collaboration':
+                    \Afec\Validation\PlanningInput::fields($_GET,['route','installation_id']);
+                    (new PlanningRepository($app->database))->installation($installation());
+                    Response::json(['data'=>$repo->collaboration($installation())]);
                 case 'movements':
                     (new PlanningRepository($app->database))->installation($installation());
                     Response::json(['data'=>$repo->movements($installation(),$actor,$page)]);
