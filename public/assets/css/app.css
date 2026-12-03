@@ -1020,6 +1020,9 @@ tbody th {
 .stock-stepper { display:flex; gap:10px; align-items:center; }
 .stock-stepper button { flex:0 0 52px; width:52px; min-width:52px; min-height:46px; margin:0; font-size:1.3rem; justify-content:center; }
 .stock-stepper input { width:100%; min-width:0; min-height:46px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); padding:10px; font:inherit; }
+.stock-load-quantity { flex:1; min-width:0; text-align:center; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.stock-complete-action { margin-top:127px; justify-content:center; display:block; }
+.stock-confirmation { width:min(440px,calc(100vw - 32px)); overflow-wrap:anywhere; }
 .stock-planning { padding-top:20px; border-top:1px solid var(--line); }
 .stock-planning summary { cursor:pointer; margin-bottom:15px; }
 .carrier-form,.carrier-message,.carrier-loads { padding:0 24px 20px; }

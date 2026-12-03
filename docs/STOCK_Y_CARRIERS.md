@@ -1,5 +1,13 @@
 # Stock por material y reparto de carriers
 
+## Confirmación de carga del faltante — 03/12/2026
+
+En el panel compartido por instalaciones, Mi lista y Flota, la cantidad configurada de la palada aparece entre − y +. El botón **Cargar faltante (N t)** muestra el pendiente del material seleccionado y queda 100 px más abajo respecto de la separación anterior (margen total de 127 px tras el control de cantidad). Las cifras conservan precisión y formato de miles; cambiar de material/comandante o refrescar saldos actualiza las etiquetas.
+
+Antes de enviar una carga del faltante se abre una confirmación con cantidad, material, instalación y comandante. **Cancelar** tiene el foco inicial y Escape cancela; ambos conservan el panel sin registrar nada. Solo **Confirmar carga** crea la operación. Se bloquean acciones mientras se confirma y los reintentos de una operación ya autorizada conservan su clave. El servidor sigue calculando el pendiente actual bajo bloqueo: otra entrega puede cambiar la cantidad mostrada y se indica en el diálogo. Sumas/restas manuales y por palada conservan su comportamiento.
+
+Alcance: parcial del panel, módulo de carga rápida, CSS y regresiones de HTML. Riesgos: envío al cancelar, doble confirmación, destino/cantidad desactualizados y desbordamiento en móvil. Verificar cancelar/Escape/confirmar, cambios de fila/palada, cero pendiente y precisión grande en instalaciones y ambas listas; ejecutar la suite HTTP/SQL y `node tests/quick_load.mjs`. Sin API, SQL ni migraciones nuevas. Rollback: revertir solo código conservando entregas, correcciones, preferencias y recibos.
+
 ## Colaboración por cuenta — 27/11/2026
 
 Alcance: consulta agregada en el repositorio de logística, API autenticada, submenú independiente en instalaciones y actualización desde los módulos de logística/carga rápida. `GET installation/collaboration&installation_id=ID` devuelve `data: {installation_id, items: [{user_id, user_name, delivered_quantity}], total_quantity}`. IDs y cantidades son cadenas exactas; no se devuelven correos, nombres de acceso ni credenciales. La cuenta es quien registra, no el comandante seleccionado. Orden: toneladas netas descendentes, nombre y ID estable. No hay límite de página que trunque el total.

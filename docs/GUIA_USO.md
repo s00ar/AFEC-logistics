@@ -1,5 +1,7 @@
 # Uso de la versión actual
 
+En el panel de materiales, **Palada** muestra su cantidad entre los botones − y +. **Cargar faltante (N t)** indica cuánto falta y está separado de la carga manual para evitar toques accidentales. Al pulsarlo, revisar material, instalación, comandante y cantidad; **Confirmar carga** registra la entrega, mientras **Cancelar** o Escape vuelven al panel sin cargar. Si otra persona ya entregó mercancía, se usa el faltante actualizado. Este panel se comparte entre instalaciones, Mi lista y Flota.
+
 ## Colaboración de cada instalación
 
 Con la sesión iniciada, abrir **Colaboración** dentro de una instalación para consultar las toneladas netas por **Usuario que registra**, ordenadas de mayor a menor y con total. La atribución corresponde a la cuenta que cargó la entrega, aunque haya seleccionado otro comandante. Las correcciones se descuentan del aporte original, incluso cuando las registra otra cuenta. Se incluyen entregas anteriores/importadas y sobrantes; saldos iniciales, ajustes de inventario y carga a bordo quedan fuera. Un aporte totalmente retirado deja de aparecer.

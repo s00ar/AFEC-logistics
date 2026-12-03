@@ -47,6 +47,7 @@ def run_wishlist_delivery_checks(anonymous,admin,viewer,operator,check,command,e
         check('data-cargo-adjust' not in html,'On-board increments do not replace actual delivery controls')
         check('data-quick-list' in html and html.count('id="quick-material-panel"')==1 and 'js/quick-load.js?v=' in html,'Wishlist reuses one installation stock panel and its module')
         check(all('data-quick="'+action+'"' in html for action in ['add-load','subtract-load','add','subtract','add-remaining']),'Shared wishlist panel exposes standard, manual and full remaining operations')
+        check(html.count('id="quick-remaining-confirmation"')==1 and 'Cargar faltante (<span data-quick-remaining>0</span> t)' in html,'Each list shares one confirmation and a live remaining label')
         check('data-action="delivery-create"' not in html,'Destination rows replace separate delivery buttons')
         records+=found
     route=f'deliveries&installation_id={records[0]["installation_id"]}&commodity_id={records[0]["commodity_id"]}'

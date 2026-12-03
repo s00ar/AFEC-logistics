@@ -28,7 +28,7 @@ async function initQuickLoad() {
   const retry = document.querySelector('#quick-retry');
   const commanders = new Map();
   const originallyDisabled = new WeakSet();
-  let busy = false, pending = null, blocked = false, ready = false, page = 0, more = false, own = null;
+  let busy = false, pending = null, blocked = false, confirming = false, ready = false, page = 0, more = false, own = null;
   const message = (panel, text) => {
     (panel?.querySelector('[data-quick-status]') || banner.querySelector('p')).textContent = text;
     if (panel === activePanel) drawer.querySelector('[data-quick-drawer-status]').textContent = text;
@@ -39,7 +39,7 @@ async function initQuickLoad() {
   function lock() {
     for (const control of document.querySelectorAll('[data-quick], [data-quick-save], [data-quick-preset], [data-quick-quantity], [data-quick-commander], [data-quick-more], [data-quick-identity-create]')) {
       const presetAction = control.matches('[data-quick-save], [data-quick-preset], [data-quick$="-load"]');
-      control.disabled = busy || blocked || !!pending || originallyDisabled.has(control) || (presetAction && !ready) || (control.matches('[data-quick^="add"]') && activeRow?.dataset.open !== '1') || (control.matches('[data-quick="add-remaining"]') && activeRow?.dataset.remaining === '0') || (control.matches('[data-quick$="-load"]') && !selected(activePanel)?.standard_load_quantity);
+      control.disabled = busy || blocked || confirming || !!pending || originallyDisabled.has(control) || (presetAction && !ready) || (control.matches('[data-quick^="add"]') && activeRow?.dataset.open !== '1') || (control.matches('[data-quick="add-remaining"]') && activeRow?.dataset.remaining === '0') || (control.matches('[data-quick$="-load"]') && !selected(activePanel)?.standard_load_quantity);
     }
     retry.disabled = busy || blocked;
     banner.hidden = (!pending || busy) && !blocked;
@@ -96,6 +96,9 @@ async function initQuickLoad() {
     lock();
   }
   const units = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  function showRemaining(quantity) {
+    for (const label of drawer.querySelectorAll('[data-quick-remaining]')) label.textContent = units(quantity);
+  }
   async function refresh() {
     if (listMode) { window.location.reload(); return; }
     const url = new URL(window.location.href);
@@ -135,7 +138,7 @@ async function initQuickLoad() {
         const cell = tr.querySelector('[data-balance="remaining_quantity"]'); cell?.classList.toggle('complete', row.remaining_quantity === '0');
         tr.classList.toggle('requirement-complete', Boolean(Number(row.active)) && row.remaining_quantity === '0');
         tr.dataset.remaining = row.remaining_quantity;
-        if (tr === activeRow) drawer.querySelector('[data-quick-remaining]').textContent = units(row.remaining_quantity);
+        if (tr === activeRow) showRemaining(row.remaining_quantity);
       }
     }
   }
@@ -181,10 +184,24 @@ async function initQuickLoad() {
     } finally { busy = false; lock(); }
   }
   async function act(panel, row, action) {
-    if (busy || pending || blocked) return;
+    if (busy || pending || blocked || confirming) return;
     try {
       const commander = selected(panel);
       const job = loadRequest(action, commander?.id, drawer.querySelector('[data-quick-quantity]').value, commander?.standard_load_quantity);
+      if (action === 'add-remaining') {
+        const confirmation = document.querySelector('#quick-remaining-confirmation');
+        confirmation.querySelector('[data-quick-confirm-description]').textContent = `Vas a agregar ${units(row.dataset.remaining)} t de ${row.dataset.name} en ${drawer.querySelector('[data-quick-installation-name]').textContent}, con ${commander.display_name}. ¿Confirmás la carga?`;
+        confirming = true; lock();
+        let accepted;
+        try {
+          accepted = await new Promise(resolve => {
+            confirmation.returnValue = 'cancel';
+            confirmation.addEventListener('close', () => resolve(confirmation.returnValue === 'confirm'), {once:true});
+            confirmation.showModal();
+          });
+        } finally { confirming = false; lock(); }
+        if (!accepted || !drawer.open || activePanel !== panel || activeRow !== row) return;
+      }
       await execute({ ...job, method: 'POST', query: { installation_id: panel.dataset.quickInstallation, commodity_id: row.dataset.commodity },
         key: crypto.randomUUID(), installation: panel.dataset.quickInstallation });
     } catch (failure) { message(panel, failure.message); }
@@ -210,7 +227,7 @@ async function initQuickLoad() {
       activePanel = panel; activeRow = row;
       drawer.querySelector('#quick-material-title').textContent = row.dataset.name;
       drawer.querySelector('[data-quick-installation-name]').textContent = listMode ? `${record.system_name} · ${record.installation_name}` : panel.querySelector('h2').textContent;
-      drawer.querySelector('[data-quick-remaining]').textContent = units(row.dataset.remaining);
+      showRemaining(row.dataset.remaining);
       drawer.querySelector('[data-quick-quantity]').value = '';
       drawer.querySelector('[data-quick-drawer-status]').textContent = '';
       if (listMode) {
